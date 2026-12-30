@@ -8,6 +8,15 @@ Thank you for helping improve Driving HUD on RayNeo iO. This is an independent R
 - Keep changes small and explain what changed, why, and how it was tested. Contributions to original project code are offered under the [MIT License](LICENSE); do not contribute content you are not authorized to license. Keep original third-party notices intact.
 - You may use development tools, including AI-assisted tools, but review and test all submitted code. The contributor is responsible for the correctness, security and provenance of their changes.
 
+## How Companion pull requests are integrated
+
+Open your pull request against this repository's `main` branch. Maintainers review
+the proposal here, then import the reviewed commits into the private development
+repository, preserving contributor attribution. Companion contributions land in
+the development repository before the next applicable Stable or Beta release
+syncs them back to public `main`. The original PR can be closed with a link to the
+published change once it is available.
+
 ## Development and tests
 
 - Follow the [README](README.md) setup and build instructions. Use `npm run check` and `npm test` for Rapp changes.
