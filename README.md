@@ -1,5 +1,7 @@
 # Driving HUD on RayNeo iO
 
+[简体中文](README.zh-CN.md)
+
 Driving HUD is an independent project for RayNeo iO glasses with an optional
 Android Companion app. The Rapp is available in RayNeo Park as
 **Driving HUD on RayNeo iO** (雷鸟iO 驾驶HUD).
@@ -113,15 +115,6 @@ session history and revoke optional permissions in system settings.
 
 For feedback, email `rayneodrivinghud.support@gmail.com`. See [security reporting](SECURITY.md) for
 sensitive issues and [contributing](CONTRIBUTING.md) for development guidance.
-
-## 中文
-
-眼镜端应用已在 RayNeo Park 上架，可搜索 **雷鸟iO 驾驶HUD**。Android 配套工具可在
-[稳定版](https://github.com/XiaoyuZhou000/rayneo-driving-hud-releases/releases/latest)
-或[全部版本（含测试版）](https://github.com/XiaoyuZhou000/rayneo-driving-hud-releases/releases)下载。
-
-本仓库提供应用源码。构建眼镜端前，在项目根目录运行 `npm ci`，从 npm 安装官方
-RayNeo SDK `@rayneo/rapp-pack@1.0.0`。完整步骤见上面的 [How to build](#how-to-build)。
 
 ## License
 
