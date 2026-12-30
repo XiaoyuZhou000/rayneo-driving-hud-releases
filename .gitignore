@@ -1,0 +1,58 @@
+node_modules/
+build/
+.rapp/
+.DS_Store
+Thumbs.db
+*.log
+.env*
+.vscode/
+.idea/
+
+# Machine-local tool state (contains local paths and permissions)
+.claude/settings.local.json
+
+# Phase 0 raw probe data: notification captures may contain addresses (spec FR-018)
+probe-data/
+
+# Android probe
+android-probe/.gradle/
+android-probe/**/build/
+android-probe/local.properties
+android-probe/*.iml
+android-probe/app/*.iml
+
+# Phase 1 companion app
+android/.gradle/
+android/**/build/
+android/local.properties
+android/keystore.properties
+android/*.jks
+android/*.iml
+android/app/*.iml
+
+# Signing material and machine-specific SDK paths: never commit
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+keystore.properties*
+keystore-beta.properties*
+local.properties
+
+# Local vendor downloads, signing/history backups and packaged binaries
+rayneo-rapp-skills-*.tgz
+*.bundle
+*.rpk
+*.apk
+*.aab
+*.pk8
+*.pkcs8
+
+# Internal release work and audit artifacts. Publish reviewed policies separately.
+/specs/005-release-1/store-materials/
+/specs/005-release-1/repository-audit-2026-12-21.md
+/tools/rewrite-commit-identity.mjs
+/dist/companion/

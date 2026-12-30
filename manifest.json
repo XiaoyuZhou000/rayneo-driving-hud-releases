@@ -1,0 +1,10 @@
+{
+  "package": "dev.googlemaphud.rayneoio",
+  "version": "1.0.0+11",
+  "name": "@string/app_name",
+  "lang": "system",
+  "icon": "res/driving-hud-icon.png",
+  "scenes": {"glasses": "always", "phone": "flexible"},
+  "permissions": ["network", "sensors"],
+  "networkHosts": ["127.0.0.1"]
+}

@@ -1,0 +1,266 @@
+Driving HUD Companion - runtime copyright and attribution inventory
+Reviewed 2026-12-22 from exact resolved source archives and original AAR text resources; not an upstream project NOTICE or a complete APK SBOM.
+The referenced license texts accompany this file. Source comments are reproduced as attribution statements only.
+
+androidx.activity:activity:1.7.0
+  Copyright (C) 2020 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+  Copyright 2019 The Android Open Source Project
+  Copyright 2020 The Android Open Source Project
+  Copyright 2021 The Android Open Source Project
+  Copyright 2022 The Android Open Source Project
+
+androidx.annotation:annotation-experimental:1.4.0
+  Copyright 2019 The Android Open Source Project
+  Copyright 2020 The Android Open Source Project
+
+androidx.annotation:annotation-jvm:1.6.0
+  Copyright (C) 2013 The Android Open Source Project
+  Copyright (C) 2014 The Android Open Source Project
+  Copyright (C) 2015 The Android Open Source Project
+  Copyright (C) 2016 The Android Open Source Project
+  Copyright (C) 2017 The Android Open Source Project
+  Copyright (C) 2020 The Android Open Source Project
+  Copyright (C) 2021 The Android Open Source Project
+  Copyright (C) 2022 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+  Copyright 2019 The Android Open Source Project
+  Copyright 2021 The Android Open Source Project
+
+androidx.appcompat:appcompat-resources:1.7.0
+  Copyright (C) 2014 The Android Open Source Project
+  Copyright (C) 2015 The Android Open Source Project
+  Copyright (C) 2016 The Android Open Source Project
+  Copyright (C) 2018 The Android Open Source Project
+  Copyright (C) 2019 The Android Open Source Project
+  Copyright 2016 The Android Open Source Project
+  Copyright 2021 The Android Open Source Project
+
+androidx.appcompat:appcompat:1.7.0
+  Copyright (C) 2006 The Android Open Source Project
+  Copyright (C) 2007 The Android Open Source Project
+  Copyright (C) 2008 The Android Open Source Project
+  Copyright (C) 2010 The Android Open Source Project
+  Copyright (C) 2011 The Android Open Source Project
+  Copyright (C) 2012 The Android Open Source Project
+  Copyright (C) 2013 The Android Open Source Project
+  Copyright (C) 2014 The Android Open Source Project
+  Copyright (C) 2015 Google Inc.
+  Copyright (C) 2015 The Android Open Source Project
+  Copyright (C) 2016 The Android Open Source Project
+  Copyright (C) 2016§ The Android Open Source Project
+  Copyright (C) 2017 The Android Open Source Project
+  Copyright (C) 2018 The Android Open Source Project
+  Copyright (C) 2021 The Android Open Source Project
+  Copyright 2008, The Android Open Source Project
+  Copyright 2012, The Android Open Source Project
+  Copyright 2013, The Android Open Source Project
+  Copyright 2014, The Android Open Source Project
+  Copyright 2017 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+  Copyright 2020 The Android Open Source Project
+  Copyright 2021 The Android Open Source Project
+  Copyright 2022 The Android Open Source Project
+
+androidx.arch.core:core-common:2.2.0
+  Copyright 2018 The Android Open Source Project
+
+androidx.arch.core:core-runtime:2.2.0
+  Copyright (C) 2017 The Android Open Source Project
+
+androidx.collection:collection:1.1.0
+  Copyright 2018 The Android Open Source Project
+
+androidx.concurrent:concurrent-futures:1.1.0
+  Copyright 2018 The Android Open Source Project
+
+androidx.core:core-ktx:1.13.1
+  Copyright (C) 2017 The Android Open Source Project
+  Copyright (C) 2018 The Android Open Source Project
+  Copyright (C) 20188 The Android Open Source Project
+  Copyright (C) 2019 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+  Copyright 2022 The Android Open Source Project
+
+androidx.core:core:1.13.1
+  Copyright (C) 2009 The Android Open Source Project
+  Copyright (C) 2011 The Android Open Source Project
+  Copyright (C) 2012 The Android Open Source Project
+  Copyright (C) 2013 The Android Open Source Project
+  Copyright (C) 2014 The Android Open Source Project
+  Copyright (C) 2015 The Android Open Source Project
+  Copyright (C) 2016 The Android Open Source Project
+  Copyright (C) 2017 The Android Open Source Project
+  Copyright (C) 2018 The Android Open Source Project
+  Copyright (C) 2019 The Android Open Source Project
+  Copyright (C) 2021 The Android Open Source Project
+  Copyright (C) 2022 The Android Open Source Project
+  Copyright (C) 2023 The Android Open Source Project
+  Copyright 2015 The Android Open Source Project
+  Copyright 2017 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+  Copyright 2019 The Android Open Source Project
+  Copyright 2020 The Android Open Source Project
+  Copyright 2021 The Android Open Source Project
+  Copyright 2022 The Android Open Source Project
+  Copyright 2023 The Android Open Source Project
+
+androidx.cursoradapter:cursoradapter:1.0.0
+  Copyright (C) 2014 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+
+androidx.customview:customview:1.0.0
+  Copyright (C) 2014 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+
+androidx.drawerlayout:drawerlayout:1.0.0
+  Copyright (C) 2014 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+
+androidx.emoji2:emoji2-views-helper:1.3.0
+  Copyright 2021 The Android Open Source Project
+
+androidx.emoji2:emoji2:1.3.0
+  Copyright 2021 The Android Open Source Project
+  Copyright 2022 The Android Open Source Project
+
+androidx.fragment:fragment:1.5.4
+  Copyright (C) 2014 The Android Open Source Project
+  Copyright (C) 2020 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+  Copyright 2019 The Android Open Source Project
+  Copyright 2020 The Android Open Source Project
+  Copyright 2021 The Android Open Source Project
+
+androidx.interpolator:interpolator:1.0.0
+  Copyright (C) 2014 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+
+androidx.lifecycle:lifecycle-common:2.6.2
+  Copyright (C) 2017 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+  Copyright 2019 The Android Open Source Project
+
+androidx.lifecycle:lifecycle-livedata-core:2.6.2
+  Copyright (C) 2017 The Android Open Source Project
+  Copyright 2017 The Android Open Source Project
+
+androidx.lifecycle:lifecycle-livedata:2.6.2
+  Copyright (C) 2017 The Android Open Source Project
+  Copyright 2017 The Android Open Source Project
+
+androidx.lifecycle:lifecycle-process:2.6.2
+  Copyright (C) 2017 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+  Copyright 2021 The Android Open Source Project
+
+androidx.lifecycle:lifecycle-runtime:2.6.2
+  Copyright (C) 2017 The Android Open Source Project
+  Copyright 2019 The Android Open Source Project
+
+androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.2
+  Copyright 2018 The Android Open Source Project
+  Copyright 2019 The Android Open Source Project
+  Copyright 2021 The Android Open Source Project
+
+androidx.lifecycle:lifecycle-viewmodel:2.6.2
+  Copyright (C) 2017 The Android Open Source Project
+  Copyright 2017 The Android Open Source Project
+  Copyright 2019 The Android Open Source Project
+  Copyright 2020 The Android Open Source Project
+  Copyright 2021 The Android Open Source Project
+  Copyright 2022 The Android Open Source Project
+  Copyright 2023 The Android Open Source Project
+
+androidx.loader:loader:1.0.0
+  Copyright (C) 2014 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+
+androidx.profileinstaller:profileinstaller:1.3.1
+  Copyright (C) 2021 The Android Open Source Project
+  Copyright 2021 The Android Open Source Project
+  Copyright 2022 The Android Open Source Project
+
+androidx.resourceinspection:resourceinspection-annotation:1.0.1
+  Copyright 2021 The Android Open Source Project
+
+androidx.savedstate:savedstate:1.2.1
+  Copyright (C) 2019 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+  Copyright 2019 The Android Open Source Project
+  Copyright 2020 The Android Open Source Project
+
+androidx.startup:startup-runtime:1.1.1
+  Copyright (C) 2020 The Android Open Source Project
+  Copyright 2020 The Android Open Source Project
+
+androidx.tracing:tracing:1.0.0
+  Copyright (C) 2020 The Android Open Source Project
+  Copyright 2020 The Android Open Source Project
+
+androidx.vectordrawable:vectordrawable-animated:1.1.0
+  Copyright (C) 2015 The Android Open Source Project
+  Copyright (C) 2016 The Android Open Source Project
+  Copyright (C) 2017 The Android Open Source Project
+
+androidx.vectordrawable:vectordrawable:1.1.0
+  Copyright (C) 2015 The Android Open Source Project
+
+androidx.versionedparcelable:versionedparcelable:1.1.1
+  Copyright (C) 2018 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+
+androidx.viewpager:viewpager:1.0.0
+  Copyright (C) 2018 The Android Open Source Project
+  Copyright 2018 The Android Open Source Project
+
+com.google.guava:listenablefuture:1.0
+  Copyright (C) 2007 The Guava Authors
+
+org.java-websocket:Java-WebSocket:1.5.7
+  Copyright (c) 2010-2020 Nathan Rajlich
+  Includes Base64 2.3.7 by Robert Harder; source states author placed the code in the public domain. No warranty; project MIT notice also retained.
+
+org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.0
+  No copyright header in source archive (Java module descriptor / compatibility artifact). See Kotlin 1.8.0 license.
+
+org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.0
+  No copyright header in source archive (Java module descriptor / compatibility artifact). See Kotlin 1.8.0 license.
+
+org.jetbrains.kotlin:kotlin-stdlib:2.1.0
+  Copyright 2007 Google Inc.
+  Copyright 2010-2015 JetBrains s.r.o.
+  Copyright 2010-2016 JetBrains s.r.o.
+  Copyright 2010-2017 JetBrains s.r.o.
+  Copyright 2010-2018 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license
+  Copyright 2010-2018 JetBrains s.r.o. and Kotlin Programming Language contributors.
+  Copyright 2010-2019 JetBrains s.r.o. and Kotlin Programming Language contributors.
+  Copyright 2010-2020 JetBrains s.r.o. and Kotlin Programming Language contributors.
+  Copyright 2010-2021 JetBrains s.r.o. and Kotlin Programming Language contributors.
+  Copyright 2010-2022 JetBrains s.r.o. and Kotlin Programming Language contributors.
+  Copyright 2010-2023 JetBrains s.r.o. and Kotlin Programming Language contributors.
+  Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+  Copyright 2011 The Guava Authors
+  Copyright Eric Ford & Hubert Holin 2001.
+  Includes Boost-derived inverse hyperbolic functions (MathJVM.kt); see Boost-1.0.txt.
+  Includes Apache-2.0-derived GWT collections and Guava unsigned arithmetic; original attributions above.
+
+org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4
+  Copyright 2016-2021 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license.
+
+org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.6.4
+  Copyright 2016-2020 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license.
+  Copyright 2016-2021 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license.
+  Copyright 2016-2022 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license.
+
+org.jetbrains:annotations:13.0
+  Copyright 2000-2009 JetBrains s.r.o.
+  Copyright 2000-2012 JetBrains s.r.o.
+  Copyright 2000-2013 JetBrains s.r.o.
+  Copyright 2006 Sascha Weinreuter
+
+org.slf4j:slf4j-api:2.0.6
+  Copyright (c) 2004-2011 QOS.ch
+  Copyright (c) 2004-2019 QOS.ch
+  Copyright (c) 2004-2021 QOS.ch
+  Copyright (c) 2004-2022 QOS.ch

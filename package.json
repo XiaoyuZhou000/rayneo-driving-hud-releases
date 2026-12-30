@@ -1,0 +1,21 @@
+{
+  "name": "dev.googlemaphud.rayneoio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "scripts": {
+    "resources": "rapp resources",
+    "lint": "rapp lint",
+    "check": "rapp check",
+    "build": "rapp build --output build/driving-hud-dev.rpk",
+    "build:release": "node tools/build-release.mjs",
+    "dev": "rapp dev",
+    "test": "node --test \"tests/rapp/*.test.ts\" \"tests/rapp/*.test.mjs\"",
+    "build:beta": "node tools/build-release.mjs --channel beta"
+  },
+  "devDependencies": {
+    "@rayneo/rapp-pack": "1.0.0"
+  }
+}

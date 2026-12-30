@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "mapsVersion": "25.35.00.798803015",
+  "icons": {
+    "225c6790a4a929323f00cd55303dcb449d6dfd4844d71481c55847be8a18f462": "straight",
+    "2b9405087ea502e0ff56f2ee8e7743d646253ad5adde935415c8d8c6248685ef": "slight-right",
+    "7304032db24cc4c2a5c00f29da15d1b90408775868dd999d211048d6a04a0636": "destination-ahead",
+    "822570422ddcaa70eff2957e02b9139dc541e63f064376e0e5f033f64cb02637": "straight",
+    "8284ae0da667dc2a37faecb8b6dd0d79b358a5708ea3c9f99919585aa3c43a39": "slight-left",
+    "914aeb1493098c18c114b49a783ba12f3e4e77ce480945311aba53d6126c901d": "roundabout-left",
+    "9e9c8a8111f3465bea3f5b9d6700bee8486cc8014f3a2bd861fccce9f0e57dc7": "roundabout-slight-right",
+    "a717ced8d0bfd50958439c2208be9c724dee66de3c6d5cd5c6050db42b2cbb5b": "roundabout-straight",
+    "afdeb749bfa6c1fa1cb6282245a87f368bc32dee91331566efeaf6075dde7f71": "merge",
+    "bf49a6cdd5abebf60268a083e546ec0ea09fc246d57aaacc26b7c8d6607f4029": "arrive-left",
+    "c61aa3ebd8622a210c0efc5d2722ea4e2bab86964b93a60c0502cade9d75d7d7": "merge",
+    "ca320cb517ef63b5623af37a678f31481176eb7b7be42ef361318fd89a3ef727": "turn-right",
+    "cf8d2219c1925b21fbc059edf831cb54ee0cf04c4d1f7e1531da16636c880178": "arrive-right",
+    "da78395d2ec9a2e03e2943b9f7e597da5fef51b25cb35f3e88d7ec3daba6dfae": "keep-left",
+    "dd0f0d243f722445027b3823b40d90267b77d1c79696034b9b5f46e8cfdb5aaa": "turn-left",
+    "e4352bcc6384337f4c485f7c9c5bc846c493a6bf1a6cc9773fa6f4c6b67dd6bf": "exit-right"
+  }
+}
