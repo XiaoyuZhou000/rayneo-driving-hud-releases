@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="maps_preview_description">Lets Driving HUD read the posted speed limit and the maneuver after the current turn while Google Maps navigation is visible on your unlocked phone. Driving HUD uses the extracted values for the HUD and does not store raw screen text. Turn off this service at any time to disable these two cues. The main navigation guide uses notification access.</string>
+    <string name="maps_preview_settings">Manage Maps cues in Accessibility</string>
+    <string name="maps_preview_enabled">Optional Maps cues are enabled</string>
+    <string name="maps_preview_disabled">Optional Maps cues are off</string>
+</resources>

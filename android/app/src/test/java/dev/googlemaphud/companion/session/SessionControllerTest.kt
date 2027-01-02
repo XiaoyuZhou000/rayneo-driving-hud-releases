@@ -72,6 +72,7 @@ class SessionControllerTest {
     private val sinks = mutableListOf<FakeSink>()
     private val ended = mutableListOf<SessionSummary>()
     private val alerts = mutableListOf<Boolean>()
+    private var diagnosticReads = 0
 
     private fun controller(disposeEnds: Boolean = true) = SessionController(
         clock = clock,
@@ -86,6 +87,10 @@ class SessionControllerTest {
             override fun onDisconnectAlert(show: Boolean) { alerts += show }
         },
         disposeEndsSession = disposeEnds,
+        diagnosticEnvironment = {
+            diagnosticReads++
+            mapOf("batteryOptimizationExempt" to false, "backgroundLocationGranted" to true)
+        },
     )
 
     @Before fun setUp() {
@@ -95,10 +100,86 @@ class SessionControllerTest {
         location = FakeLocation()
         battery = FakeBattery()
         sinks.clear(); ended.clear(); alerts.clear()
+        diagnosticReads = 0
     }
 
     private fun hello(reconnect: Boolean = false) = Incoming.Hello("p1-hud-0.1.0", "phone", reconnect)
     private fun goodFix(mps: Double, mono: Long = clock.mono) = LocationFix(mono, mps, 0.5, 5.0, 9, false, "gps")
+
+    @Test fun gpsCallbackLossRecordsOneInterruptionAndOneRecovery() {
+        settings.testMode = true
+        val c = controller()
+        c.onHudConnected()
+        c.onHudMessage(hello(), clock.mono)
+        val firstFix = clock.mono
+        c.onFix(goodFix(5.0))
+        clock.advance(2_900)
+        c.recordGnss(51, 54)
+        c.onHudMessage(Incoming.Ack(hud.states().last().getLong("seq"), null, true), clock.mono)
+        clock.advance(100)
+        c.tick()
+        assertEquals(0, sinks.single().recs.count { it.first == "location-diagnostic" })
+        clock.advance(1)
+        c.tick()
+        c.tick()
+        clock.advance(999)
+        c.onFix(goodFix(5.0).copy(satellites = null))
+        c.onFix(goodFix(5.0))
+        c.tick()
+
+        val events = sinks.single().recs.filter { it.first == "location-diagnostic" }.map { it.second }
+        assertEquals(listOf("interrupted", "recovered"), events.map { it["event"] })
+        assertEquals("noRecentCallback", events[0]["reason"])
+        assertEquals(firstFix, events[0]["lastGpsCallbackMono"])
+        assertEquals(firstFix, events[0]["lastAcceptedFixMono"])
+        assertEquals(firstFix + 2_900, events[0]["lastGnssMono"])
+        assertEquals(51, events[0]["lastGnssUsed"])
+        assertEquals(firstFix + 2_900, events[0]["lastHudAckMono"])
+        assertEquals(false, events[0]["batteryOptimizationExempt"])
+        assertEquals(1_000L, events[1]["durationMs"])
+    }
+
+    @Test fun recentRejectedFixAndDelayedAcceptedFixDoNotMaskAnInterruption() {
+        settings.testMode = true
+        val c = controller()
+        c.startFromPhone()
+        val firstFix = clock.mono
+        c.onFix(goodFix(5.0))
+        clock.advance(2_000)
+        c.onFix(goodFix(5.0).copy(satellites = null))
+        clock.advance(1_100)
+        c.tick()
+        c.onFix(goodFix(5.0, firstFix))
+        val events = sinks.single().recs.filter { it.first == "location-diagnostic" }
+        assertEquals(1, events.size)
+        assertEquals("noUsableFix", events.single().second["reason"])
+        assertEquals("noSatellites", events.single().second["lastFixResult"])
+    }
+
+    @Test fun serviceTickGapIsLoggedWithElapsedAndAwakeTimeOnlyInTestMode() {
+        val ordinary = controller()
+        ordinary.startFromPhone()
+        ordinary.recordServiceTick(50L)
+        clock.advance(6_000)
+        ordinary.recordServiceTick(300L)
+        ordinary.recordDiagnosticState("foreground", mapOf("app" to "other"))
+        ordinary.tick()
+        assertTrue(sinks.isEmpty())
+        assertEquals(0, diagnosticReads)
+
+        settings.testMode = true
+        val test = controller()
+        test.startFromPhone()
+        test.recordServiceTick(500L)
+        clock.advance(6_000)
+        test.recordServiceTick(750L)
+        clock.advance(250)
+        test.recordServiceTick(1_000L)
+        val gap = sinks.single().recs.single { it.first == "service-tick-gap" }.second
+        assertEquals(6_000L, gap["elapsedGapMs"])
+        assertEquals(250L, gap["uptimeGapMs"])
+        assertEquals(true, gap["backgroundLocationGranted"])
+    }
 
     @Test fun spikeRecordsOnlyInDebugTestSessionsAndDropsExtraFields() {
         val sample = dev.googlemaphud.companion.link.HudMessages.parse(

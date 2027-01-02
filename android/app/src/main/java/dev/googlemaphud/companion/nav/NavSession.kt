@@ -2,7 +2,7 @@ package dev.googlemaphud.companion.nav
 
 import dev.googlemaphud.companion.notify.NavItems
 
-/** IGNORED: a repost of a notification that is held as arrived (see [NavSession.tick]). */
+/** IGNORED: a transient guide or a repost of a notification held as arrived. */
 enum class NavEvent { START, UPDATE, END, IGNORED }
 
 data class NavEnd(val event: NavEvent, val arrived: Boolean)
@@ -21,6 +21,8 @@ class NavSession {
     /** data-model.md NavSession.items */
     var items: NavItems? = null
         private set
+    var rerouting = false
+        private set
     /** data-model.md NavSession.lastUpdateMonoMs */
     var lastUpdateMonoMs: Long? = null
         private set
@@ -38,24 +40,31 @@ class NavSession {
         private set
     private var frozenItems: NavItems? = null
     private var key: String? = null
+    private var previewKey: String? = null
+    private var previewValidSince = 0L
+    private var confirmedPreview: ManeuverPreview? = null
+
+    fun preview(observation: PreviewObservation?, now: Long): ManeuverPreview? {
+        confirmedPreview = matchingMapsPreview(items, observation, previewValidSince, now, confirmedPreview)
+        return confirmedPreview
+    }
 
     fun onRoute(notificationKey: String, parsed: NavItems, now: Long): NavEvent {
-        if (heldArrived) {
-            // Maps reposting the frozen guide changes nothing; anything new resumes the route.
-            if (parsed == frozenItems) return NavEvent.IGNORED
-            heldArrived = false
-            frozenItems = null
-            items = if (parsed.starting) null else parsed
-            lastUpdateMonoMs = now
-            if (!parsed.starting && parsed.action != "unknown") lastAction = parsed.action
-            parsed.leftMetres?.let { lastLeftMetres = it }
-            return NavEvent.START
-        }
+        // Maps reposting the frozen guide changes nothing; anything new resumes the route.
+        if (heldArrived && parsed == frozenItems) return NavEvent.IGNORED
         // Maps briefly posts "0 m left" while a route starts or reroutes (1100 m → 0 → 1100 m in the
         // same second, V3 run 20261218-012329); taken at face value it would count as arrival.
         val prevLeft = lastLeftMetres
-        if (active && parsed.leftMetres == 0.0 && prevLeft != null && prevLeft > LEFT_JUMP_M) return NavEvent.IGNORED
-        val event = if (active) NavEvent.UPDATE else NavEvent.START
+        if (!heldArrived && active && !parsed.rerouting && parsed.leftMetres == 0.0 &&
+            prevLeft != null && prevLeft > LEFT_JUMP_M
+        ) return NavEvent.IGNORED
+        // During calculation Maps posts a generic straight icon with either 0 ft or no distance.
+        // An explicit immediate turn can still be the first instruction on the new route.
+        if (rerouting && !parsed.rerouting) {
+            val usableStep = parsed.nextMetres?.let { it > 0 } ?: (parsed.now && parsed.action != "straight")
+            if (parsed.starting || parsed.action == "unknown" || !usableStep) return NavEvent.IGNORED
+        }
+        val event = if (active && !heldArrived) NavEvent.UPDATE else NavEvent.START
         if (!active) {
             active = true
             startedMonoMs = now
@@ -63,11 +72,33 @@ class NavSession {
             lastAction = null
             lastLeftMetres = null
         }
-        items = if (parsed.starting) null else parsed
+        heldArrived = false
+        frozenItems = null
+        markPreviewBoundary(notificationKey, parsed, now)
+        rerouting = parsed.rerouting
+        items = if (rerouting || parsed.starting) null else parsed
         lastUpdateMonoMs = now
+        if (rerouting) {
+            lastAction = null
+            lastLeftMetres = null
+            return event
+        }
         if (!parsed.starting && parsed.action != "unknown") lastAction = parsed.action
         parsed.leftMetres?.let { lastLeftMetres = it }
         return event
+    }
+
+    private fun markPreviewBoundary(notificationKey: String, parsed: NavItems, now: Long) {
+        val previous = items
+        val nextJump = (parsed.nextMetres ?: 0.0) - (previous?.nextMetres ?: 0.0)
+        val routeJump = parsed.leftMetres?.let { total -> previous?.leftMetres?.let { total - it } } ?: 0.0
+        if (previewKey != notificationKey || previous == null || previous.action != parsed.action ||
+            previous.exit != parsed.exit || !parsed.allowsPreview() || nextJump > 25 || routeJump > LEFT_JUMP_M
+        ) {
+            previewValidSince = now
+            confirmedPreview = null
+        }
+        previewKey = notificationKey
     }
 
     /**
@@ -105,8 +136,9 @@ class NavSession {
             lastUpdateMonoMs = now
             return null
         }
-        val arrived = lastAction in ARRIVE || (lastLeftMetres ?: Double.MAX_VALUE) <= ARRIVED_WITHIN_M
+        val arrived = !rerouting && (lastAction in ARRIVE || (lastLeftMetres ?: Double.MAX_VALUE) <= ARRIVED_WITHIN_M)
         active = false
+        rerouting = false
         items = null
         key = null
         lastUpdateMonoMs = now

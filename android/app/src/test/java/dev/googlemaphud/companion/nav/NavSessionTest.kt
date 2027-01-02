@@ -139,6 +139,37 @@ class NavSessionTest {
         assertFalse("removed mid-route: not arrived", s.onRemoved("k", 200)!!.arrived)
     }
 
+    @Test fun reroutingWaitsForValidGuidanceAndInvalidatesTheOldPreview() {
+        val s = NavSession()
+        val guide = items(action = "merge", next = 250.0, left = 950.0)
+        val cue = ManeuverPreview(PreviewKind.ROUNDABOUT, roundaboutExit = 3)
+        val oldPreview = PreviewObservation(cue, 250.0, 1_000)
+        s.onRoute("k", guide, 1_000)
+        assertEquals(cue, s.preview(oldPreview, 1_000))
+
+        s.onRoute("k", guide.copy(rerouting = true), 1_100)
+        assertTrue(s.rerouting)
+        assertNull(s.items)
+        assertNull(s.preview(oldPreview, 1_100))
+        assertEquals(NavEvent.IGNORED, s.onRoute("k", items("straight", 5900.0, 0.0), 1_200))
+        val immediateStraight = items("straight", 5800.0, null).copy(now = true)
+        assertEquals(NavEvent.IGNORED, s.onRoute("k", immediateStraight, 1_250))
+        assertEquals(NavEvent.IGNORED, s.onRoute("k", items("unknown", 5900.0, 200.0), 1_300))
+        assertTrue(s.rerouting)
+
+        s.onRoute("k", guide, 1_400)
+        assertFalse(s.rerouting)
+        assertEquals(guide, s.items)
+        assertNull(s.preview(oldPreview, 1_400))
+        assertEquals(cue, s.preview(oldPreview.copy(observedAt = 1_401), 1_401))
+
+        s.onRoute("k", guide.copy(rerouting = true), 1_500)
+        val immediateTurn = items("turn-right", 270.0, null).copy(now = true)
+        assertEquals(NavEvent.UPDATE, s.onRoute("k", immediateTurn, 1_600))
+        assertFalse(s.rerouting)
+        assertEquals(immediateTurn, s.items)
+    }
+
     @Test fun zeroLeftAfterAnApproachIsARealArrival() {
         val s = NavSession()
         s.onRoute("k", items(action = "turn-left", left = 30.0), 0)

@@ -23,6 +23,7 @@ class LocationSource(
     private val onFix: (LocationFix) -> Unit,
     private val onGnss: (usedInFix: Int, visible: Int) -> Unit,
     private val onAvailability: (available: Boolean, reason: String) -> Unit,
+    private val onRegistration: (event: String, gpsRegistered: Boolean?, gnssRegistered: Boolean?) -> Unit = { _, _, _ -> },
 ) : LocationPort, LocationListener {
 
     private val manager = context.getSystemService(LocationManager::class.java)
@@ -51,12 +52,13 @@ class LocationSource(
     override fun start() {
         if (running) return
         running = true
+        var gpsRegistered = false
         try {
             if (!manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
                 onAvailability(false, "location is turned off")
             }
             manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, REQUEST_INTERVAL_MS, 0f, this, Looper.getMainLooper())
-            manager.registerGnssStatusCallback(gnssCallback, handler)
+            gpsRegistered = true
         } catch (e: SecurityException) {
             running = false
             onAvailability(false, "location permission missing")
@@ -64,14 +66,29 @@ class LocationSource(
             running = false
             onAvailability(false, "location start failed: ${e.javaClass.simpleName}")
         }
+        if (!gpsRegistered) {
+            onRegistration("registrationFailed", false, null)
+            return
+        }
+        val gnssRegistered = try {
+            manager.registerGnssStatusCallback(gnssCallback, handler)
+        } catch (e: Exception) {
+            // The GPS request already succeeded. Keep it active so stop() can remove it.
+            val reason = if (e is SecurityException) "location permission missing"
+                else "location start failed: ${e.javaClass.simpleName}"
+            onAvailability(false, reason)
+            null
+        }
+        onRegistration("registered", true, gnssRegistered)
     }
 
     override fun stop() {
         if (!running) return
         running = false
-        try { manager.removeUpdates(this) } catch (_: Exception) { }
-        try { manager.unregisterGnssStatusCallback(gnssCallback) } catch (_: Exception) { }
+        val gpsRemoved = try { manager.removeUpdates(this); true } catch (_: Exception) { false }
+        val gnssRemoved = try { manager.unregisterGnssStatusCallback(gnssCallback); true } catch (_: Exception) { false }
         gnssUsed = -1
+        onRegistration("stopRequested", if (gpsRemoved) false else null, if (gnssRemoved) false else null)
     }
 
     override fun onLocationChanged(location: Location) {

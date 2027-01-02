@@ -1,6 +1,7 @@
 package dev.googlemaphud.companion
 
 import android.Manifest
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -12,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings as AndroidSettings
 import android.view.View
+import android.view.accessibility.AccessibilityManager
 import android.widget.Button
 import android.widget.CompoundButton
 import android.widget.LinearLayout
@@ -26,6 +28,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import dev.googlemaphud.companion.core.DistanceUnit
 import dev.googlemaphud.companion.core.SpeedUnit
+import dev.googlemaphud.companion.debug.MapsPreviewService
 import dev.googlemaphud.companion.settings.Settings
 
 /**
@@ -37,6 +40,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var settings: Settings
     private lateinit var status: TextView
     private lateinit var permissions: TextView
+    private lateinit var mapsCuesStatus: TextView
     private lateinit var startEnd: Button
     private lateinit var summaries: TextView
     private val handler = Handler(Looper.getMainLooper())
@@ -148,6 +152,13 @@ class MainActivity : AppCompatActivity() {
         button("Open battery optimisation settings") { startActivity(Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
         col.addView(switch("Start waiting for the HUD after reboot", settings.startAtBoot) { settings.startAtBoot = it })
 
+        mapsCuesStatus = TextView(this)
+        col.addView(mapsCuesStatus)
+        col.addView(TextView(this).apply { setText(R.string.maps_preview_description) })
+        button(getString(R.string.maps_preview_settings)) {
+            startActivity(Intent(AndroidSettings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+
         header("Test mode")
         col.addView(switch("Test mode (detailed log for validation runs)", settings.testMode) { settings.testMode = it })
         col.addView(TextView(this).apply { text = "Applies from the next session. Travel mode for the log:" })
@@ -196,6 +207,7 @@ class MainActivity : AppCompatActivity() {
             if (Build.VERSION.SDK_INT >= 33) append("Notifications: ${if (granted(Manifest.permission.POST_NOTIFICATIONS)) "allowed" else "MISSING"}\n")
             append("Notification access: ${if (notificationAccess()) "allowed" else "MISSING (no navigation guide; the HUD stays on basic stats)"}\n")
         }
+        mapsCuesStatus.setText(if (mapsCuesEnabled()) R.string.maps_preview_enabled else R.string.maps_preview_disabled)
         summaries.text = SessionHistory.describe(this)
     }
 
@@ -204,6 +216,15 @@ class MainActivity : AppCompatActivity() {
     private fun granted(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
     private fun hasFineLocation() = granted(Manifest.permission.ACCESS_FINE_LOCATION)
     private fun hasBackgroundLocation() = granted(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+
+    private fun mapsCuesEnabled(): Boolean {
+        val manager = getSystemService(AccessibilityManager::class.java)
+        val component = ComponentName(this, MapsPreviewService::class.java)
+        return manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK).any {
+            val service = it.resolveInfo.serviceInfo
+            service.packageName == component.packageName && service.name == component.className
+        }
+    }
 
     /** Whether this app's notification listener is enabled (spec FR-014). */
     private fun notificationAccess(): Boolean {

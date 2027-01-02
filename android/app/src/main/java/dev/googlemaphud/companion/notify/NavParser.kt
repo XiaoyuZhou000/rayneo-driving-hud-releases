@@ -26,6 +26,8 @@ data class NavItems(
     val action: String,
     /** Item names that could not be parsed (for the test log; never the text itself). */
     val parseFailed: List<String>,
+    /** Maps explicitly reports that it is recalculating the route. */
+    val rerouting: Boolean = false,
 )
 
 /**
@@ -41,10 +43,17 @@ object NavParser {
     private val HOURS = Regex("""(\d+)\s*(小时|hours?|hrs?|h)(?![A-Za-z])""", RegexOption.IGNORE_CASE)
     private val MINUTES = Regex("""(\d+)\s*(分钟|minutes?|mins?)(?![A-Za-z])""", RegexOption.IGNORE_CASE)
     private val STARTING = listOf("正在启动导航", "Starting navigation")
+    private val REROUTING = Regex(
+        """^(?:(?:正在)?(?:重新规划|重新計算|重新计算|重新規劃)(?:路線|路线)?(?:中)?|rerouting|recalculating(?: route)?)[\s.…。!！]*$""",
+        RegexOption.IGNORE_CASE,
+    )
 
     fun parse(title: String?, text: String?, subText: String?): NavItems {
         val failed = mutableListOf<String>()
         val t = title?.trim().orEmpty()
+        if (REROUTING.matches(t) || REROUTING.matches(text?.trim().orEmpty())) {
+            return NavItems(null, false, false, null, null, null, null, "unknown", emptyList(), rerouting = true)
+        }
         if (STARTING.any { t.contains(it, ignoreCase = true) || (text ?: "").contains(it, ignoreCase = true) }) {
             return NavItems(null, false, true, null, null, null, null, "unknown", emptyList())
         }

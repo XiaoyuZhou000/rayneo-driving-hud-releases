@@ -22,11 +22,13 @@ import dev.googlemaphud.companion.location.SpeedNormalizer
 import dev.googlemaphud.companion.location.SpeedState
 import dev.googlemaphud.companion.log.NoRecords
 import dev.googlemaphud.companion.log.RecordSink
+import dev.googlemaphud.companion.log.SessionDiagnostics
 import dev.googlemaphud.companion.mode.ModeMachine
 import dev.googlemaphud.companion.mode.OpState
 import dev.googlemaphud.companion.mode.Transition
 import dev.googlemaphud.companion.mode.Trigger
 import dev.googlemaphud.companion.mode.View
+import dev.googlemaphud.companion.nav.RoadSpeedLimit
 import dev.googlemaphud.companion.settings.SettingsStore
 import java.text.SimpleDateFormat
 import java.time.Instant
@@ -73,6 +75,8 @@ data class SessionSummary(
 interface SessionListener {
     fun onSessionStarted(session: SessionInfo) {}
     fun onSessionEnded(summary: SessionSummary) {}
+    fun onTestLogOpened(session: SessionInfo) {}
+    fun onTestLogClosed(session: SessionInfo) {}
     /** Show (true) or clear (false) the "HUD disconnected" alert (spec FR-017). */
     fun onDisconnectAlert(show: Boolean) {}
 }
@@ -97,6 +101,9 @@ class SessionController(
     /** Overrides the built-in direction tracker (tests); null uses it (research R5). */
     private val headingText: (() -> String?)? = null,
     private val navInfo: () -> FormattedNav? = { null },
+    private val diagnosticEnvironment: () -> Map<String, Any?> = { emptyMap() },
+    private val testSessionId: (String) -> String = { it },
+    private val speedLimitInfo: (Long) -> RoadSpeedLimit? = { null },
 ) {
     /** Phase 2 operating modes (constitution 2.0.0 §5): a session is the time with location on. */
     val mode = ModeMachine()
@@ -105,6 +112,7 @@ class SessionController(
     private val heading = HeadingTracker()
     private val pacer = StatePacer()
     private var records: RecordSink = NoRecords
+    private var diagnostics: SessionDiagnostics? = null
     private var seq = 0L
     private val sentAt = HashMap<Long, Long>()
 
@@ -156,6 +164,7 @@ class SessionController(
             is Incoming.Ack -> {
                 handle(link.onAck(receivedMono))
                 val sent = sentAt.remove(message.seq)
+                if (sent != null) diagnostics?.onAck(receivedMono)
                 records.record("ack", receivedMono, mapOf(
                     "seq" to message.seq, "ackMono" to receivedMono, "visible" to message.visible,
                     "rttMs" to sent?.let { receivedMono - it },
@@ -243,11 +252,13 @@ class SessionController(
     fun onFix(fix: LocationFix) {
         if (!running) return
         val result = normalizer.offer(fix)
-        records.record("fix", clock.monoMs(), mapOf(
+        val now = clock.monoMs()
+        records.record("fix", now, mapOf(
             "fixMono" to fix.fixMonoMs, "speedMps" to fix.speedMps, "speedAccMps" to fix.speedAccuracyMps,
             "accM" to fix.accuracyM, "sats" to fix.satellites, "simulated" to fix.simulated,
             "result" to result.code,
         ))
+        diagnostics?.onFix(now, fix.fixMonoMs, result)
         if (result == FixResult.ACCEPTED) {
             heading.onFix(fix.bearingDeg ?: 0.0, fix.bearingDeg != null, fix.speedMps ?: 0.0)
             publish()
@@ -255,10 +266,20 @@ class SessionController(
     }
 
     fun recordGnss(usedInFix: Int, visible: Int) {
-        records.record("gnss", clock.monoMs(), mapOf("usedInFix" to usedInFix, "visible" to visible))
+        val now = clock.monoMs()
+        diagnostics?.onGnss(now, usedInFix, visible)
+        records.record("gnss", now, mapOf("usedInFix" to usedInFix, "visible" to visible))
     }
 
     fun recordExtra(rec: String, fields: Map<String, Any?>) = records.record(rec, clock.monoMs(), fields)
+
+    fun recordDiagnosticState(rec: String, fields: Map<String, Any?>) {
+        diagnostics?.record(rec, clock.monoMs(), fields)
+    }
+
+    fun recordServiceTick(uptime: Long) {
+        diagnostics?.onServiceTick(clock.monoMs(), uptime)
+    }
 
     /**
      * When the newest accepted fix turns stale (3 s old), so the service can check at that exact
@@ -269,6 +290,7 @@ class SessionController(
     /** Called every 250 ms by the service: expiry, held changes and heartbeats. */
     fun tick() {
         val now = clock.monoMs()
+        diagnostics?.checkLocation(now)
         handle(link.tick(now, running))
         val t = mode.tick(now)
         if (t != null) applyMode(t, StartedBy.HUD, EndedBy.HUD_ABSENT) else publish()
@@ -294,7 +316,9 @@ class SessionController(
     private fun start(by: StartedBy, hudBuild: String? = null) {
         val now = clock.monoMs()
         val wall = clock.wallMs()
-        val info = SessionInfo(newSessionId(wall), wall, by, settings.unit, settings.testMode)
+        val testMode = settings.testMode
+        val baseId = newSessionId(wall)
+        val info = SessionInfo(if (testMode) testSessionId(baseId) else baseId, wall, by, settings.unit, testMode)
         session = info
         records = if (info.testMode) recordsFor(info.sessionId) else NoRecords
         normalizer.reset()
@@ -311,6 +335,10 @@ class SessionController(
             "startedBy" to by.wire,
             "conditions" to conditions() + mapOf("unit" to info.unit.wire, "hudBuild" to hudBuild),
         ))
+        if (info.testMode) {
+            diagnostics = SessionDiagnostics(records, now, diagnosticEnvironment)
+            listener.onTestLogOpened(info)
+        }
         location.start()
         listener.onSessionStarted(info)
     }
@@ -325,6 +353,8 @@ class SessionController(
         records.record("run-end", now, mapOf("endedBy" to by.wire, "durationS" to durationS))
         records.close()
         records = NoRecords
+        diagnostics = null
+        if (info.testMode) listener.onTestLogClosed(info)
         val summary = SessionSummary(
             sessionId = info.sessionId,
             startedAt = iso(info.startedAtWallMs),
@@ -364,11 +394,14 @@ class SessionController(
         if (state.value == null) heading.onSpeedUnavailable()
         val headingLabel = if (info == null) null else (headingText?.invoke() ?: heading.label)
         val nav = if (view == View.NAVIGATION || view == View.ARRIVED) navInfo() else null
+        val limit = if (view == View.NAVIGATION && nav?.rerouting != true) {
+            speedLimitInfo(now)?.inUnit(unit)
+        } else null
         val content = StateContent(
             value = state.value, unit = unit.wire, simulated = state.simulated,
             testMode = info?.testMode ?: settings.testMode, phonePct = battery.phonePct(now), glassesPct = battery.glassesPct(now),
             newestFixMonoMs = state.newestFixMonoMs,
-            view = view.wire, time = timeText(), heading = headingLabel, nav = nav,
+            view = view.wire, time = timeText(), heading = headingLabel, nav = nav, speedLimit = limit,
         )
         if (!pacer.shouldSend(now, content)) return
         val fixAge = state.newestFixMonoMs?.let { now - it }
@@ -377,6 +410,7 @@ class SessionController(
             simulated = content.simulated, testMode = content.testMode, phonePct = content.phonePct,
             glassesPct = content.glassesPct, sentMonoMs = now.toDouble(), fixAgeMs = fixAge,
             view = content.view, time = content.time, heading = content.heading, nav = content.nav,
+            speedLimit = content.speedLimit,
         )
         // Pace even when no HUD is connected, so a reconnect doesn't get a burst.
         pacer.markSent(now, content)
@@ -389,6 +423,10 @@ class SessionController(
             "phonePct" to msg.phonePct, "fixAgeMs" to fixAge, "view" to msg.view, "heading" to msg.heading,
             "next" to msg.nav?.next, "action" to msg.nav?.action, "exit" to msg.nav?.exit,
             "left" to msg.nav?.left, "eta" to msg.nav?.eta,
+            "rerouting" to msg.nav?.rerouting,
+            "speedLimit" to msg.speedLimit?.value, "speedLimitUnit" to msg.speedLimit?.unit?.wire,
+            "thenKind" to msg.nav?.then?.kind?.wire, "thenDirection" to msg.nav?.then?.direction?.wire,
+            "thenRoundaboutExit" to msg.nav?.then?.roundaboutExit,
         ))
     }
 

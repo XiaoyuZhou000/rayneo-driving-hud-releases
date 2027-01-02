@@ -81,6 +81,13 @@ class NavParserTest {
         assertTrue(e.starting)
     }
 
+    @Test fun reroutingMessageIsDistinctFromAnEmptyDistance() {
+        assertTrue(p(null, "正在重新规划路线…", null).rerouting)
+        assertTrue(p("Recalculating route...", null, null).rerouting)
+        assertTrue(!p(null, "正在重新规划路线…", null).now)
+        assertTrue(!p("200 m", "PLACE 重新规划", null).rerouting)
+    }
+
     @Test fun unparseablePartsAreNullAndNamed() {
         val r = p("about here", "PLACE", "something odd · 4 km")
         assertNull(r.nextMetres)

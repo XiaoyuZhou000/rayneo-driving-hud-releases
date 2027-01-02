@@ -11,7 +11,7 @@ class ManeuverTableTest {
 
     @Test fun phase0AndPhase2IconsMapToTheirIds() {
         val t = ManeuverTable.parse(asset)
-        assertEquals(16, t.size)
+        assertEquals(17, t.size)
         val byPrefix = t.entries.mapKeys { it.key.take(12) }
         assertEquals("turn-right", byPrefix["ca320cb517ef"])
         assertEquals("turn-left", byPrefix["dd0f0d243f72"])
@@ -22,6 +22,7 @@ class ManeuverTableTest {
         assertEquals("slight-left", byPrefix["8284ae0da667"])
         assertEquals("roundabout-slight-right", byPrefix["9e9c8a8111f3"])
         assertEquals("keep-left", byPrefix["da78395d2ec9"])
+        assertEquals("keep-right", t.lookup("55f6c906dabc86d6ab91fe890808bfa251f708ce575aaedba4ccba7bdd2f51dc"))
         assertEquals("merge", byPrefix["afdeb749bfa6"])
     }
 

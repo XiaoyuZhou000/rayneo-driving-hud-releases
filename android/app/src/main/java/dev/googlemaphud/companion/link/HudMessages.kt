@@ -1,6 +1,8 @@
 package dev.googlemaphud.companion.link
 
 import dev.googlemaphud.companion.core.SpeedUnit
+import dev.googlemaphud.companion.nav.ManeuverPreview
+import dev.googlemaphud.companion.nav.RoadSpeedLimit
 import org.json.JSONObject
 
 /** Why the HUD asked to end the session (contracts/hud-link.md → `cmd`). */
@@ -33,6 +35,8 @@ data class FormattedNav(
     val exit: String?,
     val left: String?,
     val eta: String?,
+    val then: ManeuverPreview? = null,
+    val rerouting: Boolean = false,
 )
 
 /** Phone → HUD speed state (contracts/hud-link.md → `state`; data-model.md SpeedState, BatteryLevel). */
@@ -55,6 +59,7 @@ data class StateMessage(
     /** 8-point direction of travel, or null (shown as "--"). */
     val heading: String? = null,
     val nav: FormattedNav? = null,
+    val speedLimit: RoadSpeedLimit? = null,
 )
 
 /** JSON encoding and decoding for the HUD link, protocol version 1. */
@@ -145,6 +150,9 @@ object HudMessages {
         })
         put("sentMonoMs", s.sentMonoMs)
         put("fixAgeMs", s.fixAgeMs ?: JSONObject.NULL)
+        s.speedLimit?.let { limit ->
+            put("speedLimit", JSONObject().put("value", limit.value).put("unit", limit.unit.wire))
+        }
         put("view", s.view)
         put("time", s.time ?: JSONObject.NULL)
         put("heading", s.heading ?: JSONObject.NULL)
@@ -155,6 +163,14 @@ object HudMessages {
                 put("exit", n.exit ?: JSONObject.NULL)
                 put("left", n.left ?: JSONObject.NULL)
                 put("eta", n.eta ?: JSONObject.NULL)
+                if (n.rerouting) put("rerouting", true)
+                n.then?.let { cue ->
+                    put("then", JSONObject().apply {
+                        put("kind", cue.kind.wire)
+                        cue.direction?.let { put("direction", it.wire) }
+                        cue.roundaboutExit?.let { put("roundaboutExit", it) }
+                    })
+                }
             }
         } ?: JSONObject.NULL)
     }.toString()

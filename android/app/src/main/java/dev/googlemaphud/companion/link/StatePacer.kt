@@ -1,5 +1,7 @@
 package dev.googlemaphud.companion.link
 
+import dev.googlemaphud.companion.nav.RoadSpeedLimit
+
 /**
  * The parts of a `state` message whose change triggers a send (contracts/hud-link.md → pacing).
  * `newestFixMonoMs` is included so every newer accepted fix reaches the HUD at once (SC-002).
@@ -17,6 +19,7 @@ data class StateContent(
     val time: String? = null,
     val heading: String? = null,
     val nav: FormattedNav? = null,
+    val speedLimit: RoadSpeedLimit? = null,
 )
 
 /**

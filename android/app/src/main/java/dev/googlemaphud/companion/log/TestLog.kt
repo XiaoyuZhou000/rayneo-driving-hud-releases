@@ -1,8 +1,10 @@
 package dev.googlemaphud.companion.log
 
 import org.json.JSONObject
+import java.io.Closeable
 import java.io.File
 import java.io.FileWriter
+import java.io.RandomAccessFile
 
 /**
  * Where session records go (contracts/session-records.md §2). The session logic writes through
@@ -25,7 +27,7 @@ object NoRecords : RecordSink {
  * Positions are refused: a record with any of [FORBIDDEN] keys throws, so a coordinate can never
  * reach a log by mistake (spec FR-024).
  */
-class TestLog private constructor(private val writer: FileWriter) : RecordSink {
+class TestLog private constructor(private val writer: FileWriter) : RecordSink, Closeable {
 
     @Synchronized
     override fun record(rec: String, mono: Long, fields: Map<String, Any?>) {
@@ -55,6 +57,52 @@ class TestLog private constructor(private val writer: FileWriter) : RecordSink {
         fun open(dir: File, sessionId: String): TestLog {
             dir.mkdirs()
             return TestLog(FileWriter(File(dir, "$sessionId.jsonl"), true))
+        }
+
+        /** Preserve the first run's log when two test sessions begin in the same wall-clock second. */
+        fun unusedSessionId(dir: File, base: String): String {
+            if (!File(dir, "$base.jsonl").exists()) return base
+            var suffix = 2
+            while (File(dir, "$base-$suffix.jsonl").exists()) suffix++
+            return "$base-$suffix"
+        }
+
+        /** Records the restart in the old run even if the HUD never starts another session. */
+        fun appendInterruptedRestart(dir: File, sessionId: String, mono: Long, fields: Map<String, Any?>): Boolean {
+            val file = File(dir, "$sessionId.jsonl")
+            if (!file.isFile) return false
+            val tail = RandomAccessFile(file, "r").use { input ->
+                val size = input.length().coerceAtMost(8192).toInt()
+                val bytes = ByteArray(size)
+                input.seek(input.length() - size)
+                input.readFully(bytes)
+                bytes.toString(Charsets.UTF_8)
+            }
+            val last = tail.lineSequence().filter { it.startsWith("{") }
+                .mapNotNull { runCatching { JSONObject(it) }.getOrNull() }.lastOrNull()
+            if (last?.optString("rec") == "run-end" || last?.optString("event") == "interruptedProcessRestart") return true
+            val missingNewline = tail.isNotEmpty() && !tail.endsWith('\n')
+            val partialRecord = missingNewline &&
+                runCatching { JSONObject(tail.substringAfterLast('\n')) }.isFailure
+            if (partialRecord) {
+                RandomAccessFile(file, "rw").use { input ->
+                    // Trim only the incomplete final row so existing JSONL readers can still read the run.
+                    var end = input.length()
+                    while (end > 0) {
+                        input.seek(end - 1)
+                        if (input.read() == '\n'.code) break
+                        end--
+                    }
+                    input.setLength(end)
+                }
+            }
+            open(dir, sessionId).use { log ->
+                if (missingNewline && !partialRecord) log.writer.write("\n")
+                log.record("service-lifecycle", mono, fields + mapOf(
+                    "event" to "interruptedProcessRestart", "discardedPartialRecord" to partialRecord,
+                ))
+            }
+            return true
         }
 
         internal fun toJson(v: Any?): Any = when (v) {

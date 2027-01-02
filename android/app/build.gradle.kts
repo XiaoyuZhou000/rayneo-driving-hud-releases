@@ -71,6 +71,7 @@ android {
         versionName = releaseVersionName ?: "0.2.0-phase2"
         manifestPlaceholders["companionAppLabel"] = "Driving HUD Companion"
         manifestPlaceholders["companionNavigationLabel"] = "Driving HUD Companion navigation"
+        manifestPlaceholders["companionMapsLabel"] = "Driving HUD Maps cues"
         buildConfigField("boolean", "BETA_CHANNEL", "false")
     }
 
@@ -87,9 +88,12 @@ android {
 
     buildTypes {
         debug {
+            // The optional test install can coexist with a signed Companion on the phone.
+            if (providers.gradleProperty("companionPreview").isPresent) applicationIdSuffix = ".preview"
             isMinifyEnabled = false
             manifestPlaceholders["companionAppLabel"] = "Driving HUD Companion Debug"
             manifestPlaceholders["companionNavigationLabel"] = "Driving HUD Companion Debug navigation"
+            manifestPlaceholders["companionMapsLabel"] = "Driving HUD Maps cues (Debug)"
         }
         release {
             isMinifyEnabled = false
@@ -102,6 +106,7 @@ android {
             signingConfig = signingConfigs.findByName("beta")
             manifestPlaceholders["companionAppLabel"] = "Driving HUD Companion Beta"
             manifestPlaceholders["companionNavigationLabel"] = "Driving HUD Companion Beta navigation"
+            manifestPlaceholders["companionMapsLabel"] = "Driving HUD Maps cues (Beta)"
             buildConfigField("boolean", "BETA_CHANNEL", "true")
         }
     }
